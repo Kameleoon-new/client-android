@@ -1,6 +1,15 @@
 [trackConversion]: https://developers.kameleoon.com/feature-management-and-experimentation/mobile-sdks/android-sdk#trackconversion
 
 # Changelog
+## 4.30.1 - 2026-12-16
+
+> [!WARNING]
+> If you are upgrading from version **4.29.0** or earlier and provide a default data file with the `defaultDataFile` parameter, replace it with a data file of version 4, available at `https://sdk-config.kameleoon.eu/v4/<siteCode>`. A data file of an earlier version is ignored.
+
+### Bug fixes
+
+- Reduced the default configuration refresh interval (`refreshIntervalMinute` / `refresh_interval_minute`) from 60 to 5 minutes.
+
 
 All notable changes to this project will be documented in this file.
 
