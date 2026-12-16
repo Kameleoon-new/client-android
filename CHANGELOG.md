@@ -1,6 +1,27 @@
 [trackConversion]: https://developers.kameleoon.com/feature-management-and-experimentation/mobile-sdks/android-sdk#trackconversion
 # Changelog
 All notable changes to this project will be documented in this file.
+## 4.30.0 - 2026-12-16
+
+> [!WARNING]
+> If you are upgrading from version **4.29.0** or earlier and provide a default data file with the `defaultDataFile` parameter, replace it with a data file of version 4, available at `https://sdk-config.kameleoon.eu/v4/<siteCode>`. A data file of an earlier version is ignored.
+
+### Features
+
+- Switched to version 4 of the SDK configuration, where the targeting conditions of a segment form a tree of nested `AND` / `OR` groups.
+  - A configuration of an earlier version is not supported. If you provide a default data file with the `defaultDataFile` parameter, replace it with a data file of version 4: a data file of an earlier version is ignored.
+  - A configuration stored on the device by an earlier SDK version is discarded for the same reason. On the first launch after the update, the SDK is ready only when a new configuration is fetched, or at once if a default data file of version 4 is provided.
+- Added a new [`getRemoteVisitorData`](https://docs.kameleoon.com/developer-docs/sdks/mobile-sdks/android-sdk#getremotevisitordata) overload with the `fetchPolicy` parameter. It allows skipping the request to the Data API when remote visitor data was already fetched for the visitor. A skipped call returns an empty list. The filter is not taken into account: a call is skipped even if the visitor's previous fetch used another filter. The Kotlin `getRemoteVisitorData` extension has the same `fetchPolicy` parameter, `FetchPolicy.always()` by default. Available policies:
+  - `FetchPolicy.always()`: fetches on every call, as the other overloads do.
+  - `FetchPolicy.perSession()`: fetches once per visitor session. A new session starts after 30 minutes without activity.
+  - `FetchPolicy.maxAge(long)`: fetches only if the previous fetch in the current session is older than the given number of milliseconds.
+
+### Bug fixes
+
+- Fixed an issue where an excluded targeting condition was met when its type was unknown to the SDK (for example, a web-specific condition) or its parameters were invalid (for example, an operator unknown to the SDK). Such a condition is now never met.
+- Fixed an issue where an excluded targeting condition was met when the SDK could not evaluate it. This applies to a condition with an invalid value (for example, an invalid regular expression), and to a condition that refers to a segment or a feature flag that cannot itself be evaluated. Such a condition is now not met when the value or the reference is needed for the visitor.
+- Fixed crashes caused by custom data with a `null` value: in the evaluation of a Custom data targeting condition with the "contains" or "regular expression" operator, and when such custom data was used for bucketing or as the mapping identifier. A `null` value is now ignored, also once the custom data is restored from the device storage, where it was read as the string `"null"`.
+
 ## 4.29.0 - 2026-11-23
 ### Features
 * Added the "greater than or equal to" (`>=`) and "less than or equal to" (`<=`) operators to the following targeting conditions:
